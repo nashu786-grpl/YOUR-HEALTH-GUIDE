@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOUR HEALTH GUIDE</title>
+    <style>
+        /* CSS Styling */
+        :root {
+            --primary: #00ffff;
+            --bg-color: #050b14;
+            --surface: #111e30;
+            --text: #e0f2fe;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: rgba(5, 11, 20, 0.9);
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .logo-container img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .logo-container h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            gap: 15px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        nav ul li a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover {
+            background-color: var(--primary);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .auth-btns button {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .auth-btns button:hover {
+            background: var(--primary);
+            color: var(--bg-color);
+        }
+
+        /* Sections container */
+        .section { display: none; padding: 40px; min-height: 80vh; }
+        .section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Typography & layout elements */
+        h2 { color: var(--primary); border-bottom: 1px solid var(--primary); padding-bottom: 10px; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid #1f3a5f; }
+
+        /* Landing Page Specifics */
+        .video-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .video-container video { width: 100%; display: block; }
+
+        /* Hologram Interactive Section */
+        .hologram-section {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            margin-bottom: 50px;
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .hologram-image {
+            position: relative;
+            width: 400px;
+        }
+        .hologram-image img {
+            width: 100%;
+            border-radius: 10px;
+        }
+        
+        /* Interactive Hotspots over the body image */
+        .hotspot {
+            position: absolute;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .hotspot:hover { background: rgba(0, 255, 255, 0.6); box-shadow: 0 0 15px var(--primary); }
+        #spot-brain { top: 7%; left: 45%; width: 10%; height: 8%; }
+        #spot-lungs { top: 22%; left: 38%; width: 24%; height: 12%; }
+        #spot-stomach { top: 35%; left: 40%; width: 20%; height: 10%; }
+
+        .hologram-info {
+            flex: 1;
+            padding: 20px;
+            border: 1px dashed var(--primary);
+            border-radius: 10px;
+            min-height: 300px;
+        }
+
+        /* Trackers & Diseases */
+        .tracker-box { text-align: center; background: #0f223a; padding: 20px; border-radius: 10px; border-bottom: 3px solid var(--primary); }
+        .disease-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; filter: grayscale(50%); }
+
+        /* Modals for Login/Register */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: var(--surface); padding: 30px; border-radius: 10px;
+            border: 1px solid var(--primary); width: 300px; text-align: center;
+        }
+        .modal-content input { width: 90%; padding: 10px; margin: 10px 0; background: var(--bg-color); color: white; border: 1px solid gray; border-radius: 5px; }
+        .close-modal { float: right; cursor: pointer; color: var(--primary); font-size: 20px; }
+
+        /* Specific Page Styles */
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-box input { flex: 1; padding: 15px; font-size: 16px; border-radius: 5px; background: var(--surface); color: white; border: 1px solid var(--primary); }
+        .search-box button { padding: 15px 30px; background: var(--primary); color: var(--bg-color); border: none; cursor: pointer; font-weight: bold; border-radius: 5px;}
+        
+        .chat-container { border: 1px solid var(--primary); height: 400px; border-radius: 10px; display: flex; flex-direction: column; }
+        .chat-history { flex: 1; padding: 20px; overflow-y: auto; }
+        .chat-input { display: flex; border-top: 1px solid var(--primary); }
+        .chat-input input { flex: 1; padding: 15px; background: transparent; border: none; color: white; }
+        .chat-input button { padding: 15px; background: var(--primary); color: black; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container" onclick="navigate('landing')">
+            <img src="IMG-20260706-WA0005.jpg" alt="Your Health Guide Logo">
+            <h1>YOUR HEALTH GUIDE</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a onclick="navigate('common-problems')">Common Problems</a></li>
+                <li><a onclick="navigate('physical-health')">Physical Health</a></li>
+                <li><a onclick="navigate('mental-health')">Mental Health</a></li>
+                <li><a onclick="navigate('prevention')">Prevention</a></li>
+                <li><a onclick="navigate('hospitals')">Hospitals Near Me</a></li>
+                <li><a onclick="navigate('ai-assistant')">AI Assistant</a></li>
+                <li><a onclick="navigate('old-is-gold')">Old is Gold</a></li>
+                <li><a onclick="navigate('about')">About Us</a></li>
+            </ul>
+        </nav>
+        <div class="auth-btns">
+            <button onclick="document.getElementById('loginModal').style.display='flex'">Login</button>
+            <button onclick="document.getElementById('registerModal').style.display='flex'">Register</button>
+        </div>
+    </header>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('loginModal').style.display='none'">&times;</span>
+            <h2>Login</h2>
+            <form onsubmit="event.preventDefault(); alert('Login Successful'); document.getElementById('loginModal').style.display='none';">
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" style="width: 100%; padding: 10px; background: var(--primary); color: black; border: none; border-radius: 5px; margin-top: 10px;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('registerModal').style.display='none'">&times;</span>
+            <h2>Register</h2>
+            <form onsubmit="event.preventDefault(); alert('Registration Successful'); document.getElementById('registerModal').style.display='none';">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" style="width: 100%; padding: 10px; background: var(--primary); color: black; border: none; border-radius: 5px; margin-top: 10px;">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="landing" class="section active">
+        
+        <div class="video-container">
+            <video src="VID-20260706-WA0006.mp4" autoplay loop muted playsinline></video>
+        </div>
+
+        <div class="hologram-section">
+            <div class="hologram-image">
+                <img src="IMG-20260706-WA0004.jpg" alt="3D Body Hologram">
+                <div class="hotspot" id="spot-brain" onclick="updateHologram('Brain: Headaches, Migraines, Stress.', 'Treatment: Rest, hydration, stress management techniques, consultation for severe cases.')"></div>
+                <div class="hotspot" id="spot-lungs" onclick="updateHologram('Lungs: Asthma, Bronchitis, Respiratory Infections.', 'Treatment: Inhalers, avoiding triggers, proper ventilation, prescribed antibiotics if bacterial.')"></div>
+                <div class="hotspot" id="spot-stomach" onclick="updateHologram('Digestive System: Acid Reflux, Ulcers, Indigestion.', 'Treatment: Dietary changes, antacids, eating smaller meals, avoiding late-night eating.')"></div>
+            </div>
+            <div class="hologram-info">
+                <h2 style="margin-top: 0;">Organ Diagnostics</h2>
+                <p>Click on the highlighted sections of the hologram on the left to reveal potential health issues and basic treatments related to that organ system.</p>
+                <div id="hologram-data" style="margin-top: 20px; font-size: 18px; color: var(--primary);">
+                    <em>Awaiting scan...</em>
+                </div>
+            </div>
+        </div>
+
+        <h2>Health Trackers (Demos)</h2>
+        <div class="grid-container" style="margin-bottom: 50px;">
+            <div class="tracker-box"><h3>💧 Water Intake</h3><p>Goal: 2.5 Liters</p><progress value="60" max="100" style="width: 100%;"></progress></div>
+            <div class="tracker-box"><h3>👣 Step Counter</h3><p>Goal: 10,000 Steps</p><progress value="45" max="100" style="width: 100%;"></progress></div>
+            <div class="tracker-box"><h3>⚖️ BMI Calculator</h3><p>Input Weight & Height</p><button style="padding: 5px; background:var(--primary);">Calculate</button></div>
+            <div class="tracker-box"><h3>💤 Sleep Tracker</h3><p>Avg: 6.5 Hours</p><progress value="80" max="100" style="width: 100%;"></progress></div>
+        </div>
+
+        <h2>Chronic Diseases Awareness</h2>
+        <div class="grid-container">
+            <div class="card disease-card">
+                <div style="width:100%; height:200px; background:#222; display:flex; align-items:center; justify-content:center; border-radius:10px; margin-bottom:10px;">Patient Image</div>
+                <h3 style="text-align: center; color: #ff5555;">Diabetes Type 2</h3>
+            </div>
+            <div class="card disease-card">
+                <div style="width:100%; height:200px; background:#222; display:flex; align-items:center; justify-content:center; border-radius:10px; margin-bottom:10px;">Patient Image</div>
+                <h3 style="text-align: center; color: #ff5555;">Hypertension</h3>
+            </div>
+            <div class="card disease-card">
+                <div style="width:100%; height:200px; background:#222; display:flex; align-items:center; justify-content:center; border-radius:10px; margin-bottom:10px;">Patient Image</div>
+                <h3 style="text-align: center; color: #ff5555;">Arthritis</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="common-problems" class="section">
+        <h2>20 Common Health Problems & Remedies</h2>
+        <div class="grid-container">
+            <div class="card"><strong>1. Common Cold:</strong> Rest, hydration, vitamin C.</div>
+            <div class="card"><strong>2. Headache:</strong> Drink water, sleep, mild pain relievers.</div>
+            <div class="card"><strong>3. Fever:</strong> Rest, stay cool, paracetamol if high.</div>
+            <div class="card"><strong>4. Stomach Ache:</strong> Ginger tea, bland diet, hydration.</div>
+            <div class="card"><strong>5. Sore Throat:</strong> Saltwater gargle, honey & lemon.</div>
+            <div class="card"><strong>6. Cough:</strong> Steam inhalation, cough drops.</div>
+            <div class="card"><strong>7. Diarrhea:</strong> ORS (Oral Rehydration Salts), bananas.</div>
+            <div class="card"><strong>8. Constipation:</strong> High fiber foods, plenty of water.</div>
+            <div class="card"><strong>9. Acid Reflux:</strong> Avoid spicy foods, don't lie down after eating.</div>
+            <div class="card"><strong>10. Allergies:</strong> Antihistamines, avoid triggers.</div>
+            <div class="card"><strong>11. Muscle Strain:</strong> RICE (Rest, Ice, Compression, Elevation).</div>
+            <div class="card"><strong>12. Back Pain:</strong> Gentle stretching, heating pad.</div>
+            <div class="card"><strong>13. Sunburn:</strong> Aloe vera gel, cool showers.</div>
+            <div class="card"><strong>14. Acne:</strong> Salicylic acid, keep face clean.</div>
+            <div class="card"><strong>15. Dandruff:</strong> Anti-dandruff shampoo, tea tree oil.</div>
+            <div class="card"><strong>16. Toothache:</strong> Clove oil, warm saltwater rinse.</div>
+            <div class="card"><strong>17. Earache:</strong> Warm compress, pain relievers.</div>
+            <div class="card"><strong>18. Minor Burns:</strong> Cool running water, aloe.</div>
+            <div class="card"><strong>19. Insomnia:</strong> Screen-free time before bed, chamomile tea.</div>
+            <div class="card"><strong>20. Motion Sickness:</strong> Ginger, look at the horizon.</div>
+        </div>
+    </div>
+
+    <div id="physical-health" class="section">
+        <h2>Physical Health</h2>
+        <div class="card">
+            <h3>Importance of Physical Health</h3>
+            <p>Physical health is the foundation of a vibrant life. It involves maintaining a healthy body through regular exercise, good nutrition, and adequate rest.</p>
+            <h3>Common Physical Problems</h3>
+            <ul>
+                <li>Obesity and weight-related joint strain.</li>
+                <li>Cardiovascular issues due to sedentary lifestyles.</li>
+                <li>Muscle atrophy and reduced flexibility.</li>
+            </ul>
+            <p>Maintaining physical health prevents chronic diseases, boosts energy levels, and significantly improves longevity and quality of life.</p>
+        </div>
+    </div>
+
+    <div id="mental-health" class="section">
+        <h2>Mental Health & Fitness</h2>
+        <div class="card">
+            <h3>Understanding Mental Health</h3>
+            <p>Mental health includes our emotional, psychological, and social well-being. It affects how we think, feel, and act.</p>
+            <h3>How to Maintain Mental Fitness</h3>
+            <ul>
+                <li><strong>Stay Active:</strong> Exercise releases endorphins.</li>
+                <li><strong>Connect:</strong> Strong social ties act as a buffer against stress.</li>
+                <li><strong>Mindfulness:</strong> Meditation and deep breathing keep you grounded.</li>
+                <li><strong>Seek Help:</strong> Never hesitate to consult a therapist or counselor.</li>
+            </ul>
+            <p>Mental health is just as critical as physical health; one cannot exist optimally without the other.</p>
+        </div>
+    </div>
+
+    <div id="prevention" class="section">
+        <h2>Prevention is Better Than Cure</h2>
+        <div class="card">
+            <p>The ancient adage holds true today more than ever. Treating a disease is often costly, painful, and takes a toll on the body. Preventing it requires minor, consistent lifestyle adjustments.</p>
+            <h3>Key Preventative Measures:</h3>
+            <ul>
+                <li>Routine health check-ups and screenings.</li>
+                <li>Vaccinations and immunizations.</li>
+                <li>Maintaining a balanced, nutrient-rich diet.</li>
+                <li>Daily physical activity.</li>
+                <li>Avoiding harmful habits like smoking and excessive alcohol.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="hospitals" class="section">
+        <h2>Find Hospitals & Doctors Near You</h2>
+        <div class="search-box">
+            <input type="text" id="location-input" placeholder="Enter your City or Zip Code...">
+            <button onclick="searchHospitals()">Search</button>
+        </div>
+        <div id="hospital-results" class="grid-container">
+            </div>
+    </div>
+
+    <div id="ai-assistant" class="section">
+        <h2>Health AI Assistant</h2>
+        <p>Ask our integrated AI any general health-related questions. (Note: AI does not replace professional medical advice).</p>
+        <div class="chat-container">
+            <div class="chat-history" id="chat-history">
+                <div style="margin-bottom: 10px;"><strong>AI:</strong> Hello! I am your Health Guide Assistant. How can I help you today?</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input-field" placeholder="Type your health query here...">
+                <button onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="old-is-gold" class="section">
+        <h2>Old is Gold: Ancient Indian Medical Treatments</h2>
+        <div class="grid-container">
+            <div class="card">
+                <h3>Ayurveda</h3>
+                <p>One of the world's oldest holistic healing systems. It emphasizes balancing the body's life energies (Doshas: Vata, Pitta, Kapha) through diet, herbal treatment, and yogic breathing.</p>
+            </div>
+            <div class="card">
+                <h3>Yoga & Pranayama</h3>
+                <p>Physical postures combined with breath control. Treats physical ailments (like back pain) and psychological stress.</p>
+            </div>
+            <div class="card">
+                <h3>Turmeric & Neem</h3>
+                <p>Ancient staples. Turmeric (Curcumin) is heavily used for anti-inflammatory and healing properties. Neem is used for skin purification and immunity.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="about" class="section">
+        <h2>About Us - Team Champions</h2>
+        <div class="card" style="margin-bottom: 20px;">
+            <p>We are a dedicated group striving to make health information accessible and interactive for everyone.</p>
+            <h3>Our Team:</h3>
+            <ul>
+                <li><strong>Uttam</strong> (Project Lead)</li>
+                <li>Abhijith Yadav</li>
+                <li>Sathy Shankar</li>
+                <li>Nasserudin</li>
+                <li>Jai Dhanush</li>
+            </ul>
+        </div>
+        <h2>Contact Us</h2>
+        <div class="card">
+            <p>If you have any queries or need assistance, feel free to reach out to us!</p>
+            <p><strong>Direct Contact:</strong> +91 8639396683</p>
+            <p><strong>Email:</strong> contact@yourhealthguide.com</p>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Logic
+        function navigate(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        // Hologram Logic
+        function updateHologram(problem, treatment) {
+            const dataDiv = document.getElementById('hologram-data');
+            dataDiv.innerHTML = `
+                <h3 style="color: white;">System Identified:</h3>
+                <p style="color: #ff5555; font-weight: bold;">${problem}</p>
+                <hr style="border-color: var(--primary);">
+                <p style="color: #55ff55;">${treatment}</p>
+            `;
+        }
+
+        // Dummy Hospital Search Logic
+        function searchHospitals() {
+            const loc = document.getElementById('location-input').value;
+            const results = document.getElementById('hospital-results');
+            if(!loc) {
+                alert("Please enter a location first.");
+                return;
+            }
+            results.innerHTML = `
+                <div class="card"><h3>City General Hospital</h3><p>Distance: 2.3 miles</p><p>Specialty: Multi-specialty</p></div>
+                <div class="card"><h3>Dr. Smith Clinic</h3><p>Distance: 1.1 miles</p><p>Specialty: General Physician</p></div>
+                <div class="card"><h3>Wellness Care Center</h3><p>Distance: 3.5 miles</p><p>Specialty: Diagnostics</p></div>
+            `;
+        }
+
+        // Dummy AI Chat Logic
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input-field');
+            const msg = input.value;
+            if(!msg) return;
+
+            const history = document.getElementById('chat-history');
+            
+            // User message
+            history.innerHTML += `<div style="margin-bottom: 10px; color: var(--primary);"><strong>You:</strong> ${msg}</div>`;
+            input.value = "";
+
+            // Scroll to bottom
+            history.scrollTop = history.scrollHeight;
+
+            // Simulate AI delay
+            setTimeout(() => {
+                history.innerHTML += `<div style="margin-bottom: 10px;"><strong>AI:</strong> That is an excellent question regarding your health. While I am an AI and this is a demonstration, I recommend maintaining a balanced diet, staying hydrated, and consulting a registered doctor for "${msg}".</div>`;
+                history.scrollTop = history.scrollHeight;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
